@@ -59,6 +59,22 @@ Then use any command directly in Claude Code:
 > [!TIP]
 > Install the companion [Thinking Skills](https://github.com/tjboudreaux/cc-thinking-skills) plugin to unlock systems thinking, red-teaming, and 13 other analytical frameworks across all agents.
 
+### OpenCode (no Claude Code required)
+
+This repo also ships an OpenCode V2-native package:
+
+```bash
+cd /path/to/vc-fundraising
+opencode
+```
+
+- `.opencode/commands/` provides `/pitch-review`, `/build-narrative`, `/qa-prep`, `/fundraise-plan`, `/investor-update`, `/board-deck`
+- `.opencode/agents/` provides the 5 read-only subagents
+- `opencode.jsonc` registers the two skills in `skills/`
+- No model is pinned — commands and subagents use whichever model is selected with `/models` (including OpenRouter models)
+
+For Keystone Hub-specific prompts and context, see [`keystone-hub/PLAYBOOK.md`](keystone-hub/PLAYBOOK.md) and [`keystone-hub/COMPANY_CONTEXT.md`](keystone-hub/COMPANY_CONTEXT.md).
+
 ---
 
 ## Commands

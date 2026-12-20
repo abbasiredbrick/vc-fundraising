@@ -1,33 +1,44 @@
-# Keystone Hub — VC Fundraising Plugin Playbook
+# Keystone Hub — VC Fundraising Playbook (OpenCode)
 
-How to use the `vc-fundraising` Claude Code plugin for **Keystone Hub**
+How to use the `vc-fundraising` toolkit for **Keystone Hub**
 (https://keystonehub.si) and its live products: **Keystone CRM**, **Broker Briefcase**,
-**TrueRentor PMS** and **Sellbird**.
+**TrueRentor PMS** and **Sellbird** — natively in **OpenCode**, with whichever model
+you have selected (DeepSeek, an OpenRouter model, etc.).
 
-The plugin is installed from the local clone at `/Users/abbasi/vc-fundraising`.
-The company facts live in [`COMPANY_CONTEXT.md`](./COMPANY_CONTEXT.md) — update the
-"To fill in" table before running the commands so the scores are based on real numbers.
+Company facts live in [`COMPANY_CONTEXT.md`](./COMPANY_CONTEXT.md) — update the
+"To fill in" table before running the commands so scores are based on real numbers.
 
 ---
 
-## 0. One-time activation
+## 0. Activation (no Claude Code, no extra login)
 
 ```bash
-claude            # start Claude Code in /Users/abbasi/vc-fundraising
-/login            # or `claude auth login` — plugin commands need an authenticated session
+cd /Users/abbasi/vc-fundraising
+opencode
 ```
 
-Verify the plugin is loaded inside Claude Code:
+That's it. The repo ships OpenCode-native config:
 
-```
-/plugin
-```
+- `opencode.jsonc` registers `./skills` so `fundraising-narrative` and
+  `investor-relations` auto-activate on relevant topics (or mention
+  `@fundraising-narrative` / `@investor-relations`).
+- `.opencode/commands/` adds six slash commands: `/pitch-review`,
+  `/build-narrative`, `/qa-prep`, `/fundraise-plan`, `/investor-update`,
+  `/board-deck`.
+- `.opencode/agents/` adds five read-only subagents used by those commands:
+  `pitch-analyst`, `narrative-architect`, `qa-coach`, `fundraise-strategist`,
+  `investor-update-writer`.
 
-You should see `vc-fundraising` enabled from `vc-fundraising-marketplace`.
+**Switching models:** inside OpenCode press `/models` (or `Ctrl+X` then `M`) and
+pick any connected model — including OpenRouter models. Nothing in the commands
+or agents pins a model, so the command uses the model selected for the session and
+subagents inherit the parent session's model. Use `/models` to switch before a
+command; the change applies to the current session and does not edit config.
+If you edit config manually, OpenCode reloads automatically (or run `/reload`).
 
-> Command names are namespaced in Claude Code: `/vc-fundraising:pitch-review`,
-> `/vc-fundraising:build-narrative`, etc. Typing `/` and choosing the `vc-fundraising`
-> group works too.
+> Model note: the toolkit is prompt-heavy and structured. Strong reasoning models
+> give the sharpest scores and rewrites; smaller/free models still work but may
+> need shorter prompts or more iteration.
 
 ---
 
@@ -35,28 +46,27 @@ You should see `vc-fundraising` enabled from `vc-fundraising-marketplace`.
 
 | Order | Command | Goal | Output |
 |---|---|---|---|
-| 1 | `/vc-fundraising:build-narrative` | Turn the ecosystem story into a Sequoia-format narrative | Narrative arc, 10 slides, 30-second retell, flywheel |
-| 2 | `/vc-fundraising:pitch-review` | Score the narrative/deck across 11 dimensions (out of 55) | Scorecard, top 3 fixes, rewritten weak sections |
-| 3 | `/vc-fundraising:qa-prep` | Prepare for tough VC questions (ecosystem + per-product) | 10 hardest questions, ABM answers, live simulation |
-| 4 | `/vc-fundraising:fundraise-plan` | Build the end-to-end raise plan | 13 proof points, target list tiers, week-by-week timeline |
-| 5 | `/vc-fundraising:investor-update` | Monthly updates across the portfolio of apps | 5-15 update email with metrics and specific asks |
-| 6 | `/vc-fundraising:board-deck` | Board meetings after the round | Sequoia 3-hour board deck + SCQA deep dives + pre-read |
+| 1 | `/build-narrative` | Turn the ecosystem story into a Sequoia-format narrative | Narrative arc, 10 slides, 30-second retell, flywheel |
+| 2 | `/pitch-review` | Score the narrative/deck across 11 dimensions (out of 55) | Scorecard, top 3 fixes, rewritten weak sections |
+| 3 | `/qa-prep` | Prepare for tough VC questions (ecosystem + per-product) | 10 hardest questions, ABM answers, live simulation |
+| 4 | `/fundraise-plan` | Build the end-to-end raise plan | 13 proof points, target list tiers, week-by-week timeline |
+| 5 | `/investor-update` | Monthly updates across the portfolio of apps | 5-15 update email with metrics and specific asks |
+| 6 | `/board-deck` | Board meetings after the round | Sequoia 3-hour board deck + SCQA deep dives + pre-read |
 
 Run the narrative **at the ecosystem level first** (one raise for Keystone Hub), then run
-`pitch-review` on each product angle when you need product-specific GTM or spin-out narratives.
+`/pitch-review` on each product angle when you need product-specific GTM or spin-out narratives.
 
 ---
 
 ## 2. Copy-paste prompts
 
-Replace any `[...]` with real numbers from your data room.
+Type the slash command, then paste the prompt on the same line. Replace any `[...]`
+with real numbers from your data room.
 
 ### A. Ecosystem narrative (main raise)
 
 ```
-/vc-fundraising:build-narrative
-
-Read keystone-hub/COMPANY_CONTEXT.md.
+/build-narrative Read keystone-hub/COMPANY_CONTEXT.md.
 
 Company: Keystone Hub (https://keystonehub.si) — a UAE-built real estate software
 ecosystem by Red Brick Smart Systems. Four live apps — Keystone CRM, Broker Briefcase,
@@ -77,9 +87,7 @@ the region). Tell me if this is a real wedge or a positioning trap, and build th
 ### B. Score the current pitch / narrative
 
 ```
-/vc-fundraising:pitch-review
-
-Read keystone-hub/COMPANY_CONTEXT.md and [path to your deck or narrative file].
+/pitch-review Read keystone-hub/COMPANY_CONTEXT.md and [path to your deck or narrative file].
 
 Score Keystone Hub across all 11 dimensions. Pay special attention to:
 1. Is "apps that work alone or together" a defensible earned secret or a feature?
@@ -96,9 +104,7 @@ Score Keystone Hub across all 11 dimensions. Pay special attention to:
 **Keystone CRM** — brokerage/developer wedge:
 
 ```
-/vc-fundraising:pitch-review
-
-Read keystone-hub/COMPANY_CONTEXT.md, focusing on Keystone CRM
+/pitch-review Read keystone-hub/COMPANY_CONTEXT.md, focusing on Keystone CRM
 (https://crm.keystonehub.si): portal leads (Property Finder, Bayut, Dubizzle),
 WhatsApp inbox, inventory as records, offer letters and e-signature.
 
@@ -113,9 +119,7 @@ evidence to lead with, and the top VC objections (e.g. portal-owned CRM competit
 **TrueRentor PMS** — sublease operator / managing agent wedge:
 
 ```
-/vc-fundraising:pitch-review
-
-Read keystone-hub/COMPANY_CONTEXT.md, focusing on TrueRentor PMS
+/pitch-review Read keystone-hub/COMPANY_CONTEXT.md, focusing on TrueRentor PMS
 (https://pms.keystonehub.si): subleases, management contracts, Tawtheeq and DARI
 permit gating, renter-signed handovers, post-dated cheques and owner remittances.
 
@@ -130,9 +134,7 @@ expansion into KSA/Pakistan, and the strongest ROI story for a managing agent.
 **Broker Briefcase** — bottom-up / broker-led wedge:
 
 ```
-/vc-fundraising:pitch-review
-
-Read keystone-hub/COMPANY_CONTEXT.md, focusing on Broker Briefcase
+/pitch-review Read keystone-hub/COMPANY_CONTEXT.md, focusing on Broker Briefcase
 (https://briefcase.keystonehub.si): the broker's portable book of inventory,
 leads, clients, landlords and investors that plugs into a brokerage's Keystone CRM.
 
@@ -145,9 +147,7 @@ conflict with the brokerage buyer?
 **Sellbird** — AI outreach add-on:
 
 ```
-/vc-fundraising:pitch-review
-
-Read keystone-hub/COMPANY_CONTEXT.md, focusing on Sellbird
+/pitch-review Read keystone-hub/COMPANY_CONTEXT.md, focusing on Sellbird
 (https://sellbird.keystonehub.si): approval-first autonomous outbound on the
 customer's own AI plan, included for Keystone Hub tenants, working the existing
 Keystone /coldcalls list.
@@ -161,9 +161,7 @@ ecosystem slides?
 ### D. Investor Q&A preparation
 
 ```
-/vc-fundraising:qa-prep
-
-Read keystone-hub/COMPANY_CONTEXT.md.
+/qa-prep Read keystone-hub/COMPANY_CONTEXT.md.
 
 We are raising [Seed / Series A] for Keystone Hub. Prepare the 10 toughest questions
 specific to us, including:
@@ -179,9 +177,7 @@ Use my real metrics: [insert traction]. Red-team every answer.
 ### E. Fundraising plan
 
 ```
-/vc-fundraising:fundraise-plan
-
-Read keystone-hub/COMPANY_CONTEXT.md.
+/fundraise-plan Read keystone-hub/COMPANY_CONTEXT.md.
 
 Plan a [Seed / Series A] raise of [$X]M for Keystone Hub starting [month/year].
 Current traction: [metrics]. Runway: [months]. Existing relationships: [investors /
@@ -193,9 +189,7 @@ bottleneck, and give me a week-by-week plan and target-list strategy.
 ### F. Monthly investor update
 
 ```
-/vc-fundraising:investor-update
-
-Read keystone-hub/COMPANY_CONTEXT.md.
+/investor-update Read keystone-hub/COMPANY_CONTEXT.md.
 
 Draft this month's update for Keystone Hub.
 Metrics: MRR [$X, +Y% MoM], new workspaces [CRM: n, PMS: n, Briefcase: n],
@@ -206,9 +200,7 @@ Wins: [2-3 specific wins]. Misses: [1-2 honest misses]. Asks: [specific intros].
 ### G. Board deck
 
 ```
-/vc-fundraising:board-deck
-
-Read keystone-hub/COMPANY_CONTEXT.md.
+/board-deck Read keystone-hub/COMPANY_CONTEXT.md.
 
 Build the board deck for our [date] board meeting. Metrics since last meeting:
 [revenue, growth, burn, runway, per-app workspace counts]. Deep-dive topic:
@@ -241,9 +233,31 @@ of standalone vs ecosystem bundle, Briefcase go-to-market]. Use the Sequoia
 3. **Lead with the strongest wedge.** Pick the product with the best real traction
    numbers as the "how we land" slide; the shared platform is the "why we expand" slide.
 4. **Ground "Why Now" in a dated event** (UAE regulation, portal API adoption, AI cost
-   shift) — the plugin's `narrative-architect` will reject vague "the world is ready" claims.
-5. **Revisit monthly.** Run `investor-update` on the same day every month; the
+   shift) — `narrative-architect` will reject vague "the world is ready" claims.
+5. **Revisit monthly.** Run `/investor-update` on the same day every month; the
    `investor-relations` skill auto-activates when you mention "investor update" or
    "board deck".
-6. **Keep sensitive specifics out of prompts you don't want stored**; this plugin sends
-   context to whichever Claude model you are logged into.
+6. **Switch model with `/models`** whenever you want (e.g. to an OpenRouter model).
+   Commands have no pinned model, so the next command uses the newly selected model.
+7. **Keep sensitive specifics out of prompts you don't want stored**; this toolkit sends
+   context to whichever provider/model you selected in OpenCode.
+
+---
+
+## 5. Non-interactive / CLI use
+
+OpenCode can also run a prompt directly:
+
+```bash
+opencode run --model openrouter/anthropic/claude-sonnet-5.5 \
+  "Read keystone-hub/COMPANY_CONTEXT.md and score Keystone Hub as a Series A pitch using the pitch-analyst agent."
+```
+
+Or use the current default model:
+
+```bash
+opencode run "/pitch-review Read keystone-hub/COMPANY_CONTEXT.md and list what metrics are missing first."
+```
+
+Use `/models` in the TUI (or `--model provider/model` for a one-off run) to pick any
+connected provider, including OpenRouter.
